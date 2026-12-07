@@ -1,8 +1,255 @@
-<!doctype html><meta charset="utf-8"><title>Restaurant Engagement Analysis</title>
-<body style="font-family:system-ui;max-width:720px;margin:4rem auto;line-height:1.6">
-<h1>SQL Restaurant Engagement Analysis</h1>
-<ul>
-<li><a href="/report.html">Notebook Analysis Report (HTML)</a></li>
-<li><a href="/SQL%20Project%20Presentation.pdf">Executive Presentation (PDF)</a></li>
-</ul>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restaurant Engagement Analysis — SQL & Python Case Study</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --text: #1f1d1a;
+      --muted: #635d54;
+      --accent: #b84a27;
+      --accent-dark: #93381b;
+      --accent-soft: #f9ebe6;
+      --border: #e5dfd5;
+      --shadow: 0 10px 30px rgba(31, 29, 26, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #efd3c9;
+    }
+    header {
+      margin-bottom: 2.25rem;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+      line-height: 1.18;
+      margin: 0.85rem 0 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 720px;
+      margin: 0 0 1.5rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(184, 74, 39, 0.24);
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .card-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .card-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0.35rem 0 0.25rem;
+    }
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .viewer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .viewer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .open-raw {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .open-raw:hover { text-decoration: underline; }
+    iframe {
+      width: 100%;
+      height: 740px;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">SQL &amp; Python Data Analytics</span>
+      <h1>Restaurant Engagement &amp; Customer Behavior Analysis</h1>
+      <p class="subtitle">
+        End-to-end exploratory and SQL-driven investigation of customer dining engagement, order patterns, and retention drivers—packaged with an interactive notebook report and executive slide deck.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/report.html">Open Full Notebook Report</a>
+        <a class="btn btn-secondary" href="/SQL%20Project%20Presentation.pdf" target="_blank" rel="noopener">View Executive Deck (PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/AadityaPitroda/SQL-Project-restaurant-engagement-analysis" target="_blank" rel="noopener">GitHub Source</a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Project overview">
+      <div class="card">
+        <div class="card-label">Core Stack</div>
+        <div class="card-value">SQL &amp; Python</div>
+        <p class="card-desc">Relational querying, aggregations, and visual data storytelling in Jupyter.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Deliverable 01</div>
+        <div class="card-value">HTML Analysis Report</div>
+        <p class="card-desc">Rendered code cells, query outputs, and charts ready to read in browser.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Deliverable 02</div>
+        <div class="card-value">Executive Presentation</div>
+        <p class="card-desc">Concise stakeholder deck summarizing findings and business takeaways.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Raw Artifact</div>
+        <div class="card-value"><a href="/sql-dataanalysis.ipynb" style="color:inherit;">Download .ipynb</a></div>
+        <p class="card-desc">Reproducible Kaggle notebook source file for local inspection.</p>
+      </div>
+    </section>
+
+    <section class="viewer" aria-label="Interactive document preview">
+      <div class="viewer-bar">
+        <div class="tabs">
+          <button class="tab active" id="tab-report" onclick="switchView('report')">Notebook Report</button>
+          <button class="tab" id="tab-deck" onclick="switchView('deck')">Presentation Slides (PDF)</button>
+        </div>
+        <a class="open-raw" id="raw-link" href="/report.html" target="_blank" rel="noopener">Open in new tab ?</a>
+      </div>
+      <iframe id="preview-frame" src="/report.html" title="Project Deliverable Preview"></iframe>
+    </section>
+
+    <footer>
+      Built by Aaditya Pitroda • Hosted on Cloudflare Edge
+    </footer>
+  </div>
+
+  <script>
+    function switchView(mode) {
+      const frame = document.getElementById('preview-frame');
+      const rawLink = document.getElementById('raw-link');
+      const tabReport = document.getElementById('tab-report');
+      const tabDeck = document.getElementById('tab-deck');
+      if (mode === 'deck') {
+        frame.src = '/SQL%20Project%20Presentation.pdf';
+        rawLink.href = '/SQL%20Project%20Presentation.pdf';
+        tabDeck.classList.add('active');
+        tabReport.classList.remove('active');
+      } else {
+        frame.src = '/report.html';
+        rawLink.href = '/report.html';
+        tabReport.classList.add('active');
+        tabDeck.classList.remove('active');
+      }
+    }
+  </script>
 </body>
+</html>
